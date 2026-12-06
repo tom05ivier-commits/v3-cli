@@ -8,6 +8,7 @@
 
 import { execFileSync, spawnSync } from "node:child_process"
 import { existsSync } from "node:fs"
+import { inRange, supportedLine } from "../lib/compat.js"
 
 const VERSION = "3.0.0"
 const HELP = `v3 v${VERSION} — SCM Project unified CLI
@@ -17,13 +18,16 @@ Bukan OpenCode v3 resmi. OpenCode resmi saat ini v2.x; ini entrypoint SCM.
 Perintah:
   doctor                Cek semua CLI & service
   version               Versi v3 dan komponen
+  compat [versi]        Cek kompatibilitas OpenCode (${supportedLine()})
   status                Status OpenCode service
   models [filter]       Daftar model via opencode-cli
   run <teks>            Jalankan prompt via opencode-cli
   console <cmd...>      Teruskan ke console-cli
   gh <cmd...>           Teruskan ke gh-cli
-  install               Tampilkan installer OpenCode resmi (v2) & panduan
+  install [versi]       Pasang OpenCode v2 lewat installer resmi
   help                  Bantuan ini
+
+Versi OpenCode yang didukung: ${supportedLine()}
 
 Contoh:
   v3 doctor
@@ -104,13 +108,33 @@ try {
       run("gh-cli", args)
       break
 
-    case "install":
-      console.log(`OpenCode resmi belum merilis v3.
+    case "compat": {
+      const target = args[0] ?? execFileSync("opencode", ["--version"], { encoding: "utf8" }).trim()
+      console.log(`OpenCode: ${String(target).trim()}`)
+      console.log(`Didukung: ${supportedLine()}`)
+      console.log(inRange(target) ? "STATUS: KOMPATIBEL ✅" : "STATUS: TIDAK kompatibel ❌")
+      if (!inRange(target)) process.exitCode = 1
+      break
+    }
+
+    case "install": {
+      const wanted = args[0]
+      if (wanted && !inRange(wanted)) {
+        throw new Error(`Versi ${wanted} di luar rentang ${supportedLine()}`)
+      }
+      if (wanted) {
+        console.log(`Memasang OpenCode ${wanted} via installer resmi v2 ...`)
+        run("bash", ["-c", `curl -fsSL https://opencode.ai/v2/install | bash -s -- --version ${wanted} --no-modify-path`])
+      } else {
+        console.log(`OpenCode resmi belum merilis v3.
 Installer resmi yang tersedia:
   curl -fsSL https://opencode.ai/v2/install | bash
 
-Versi terpasang saat ini: ${execFileSync("opencode", ["--version"], { encoding: "utf8" }).trim()}`)
+Versi terpasang saat ini: ${execFileSync("opencode", ["--version"], { encoding: "utf8" }).trim()}
+Rentang didukung: ${supportedLine()}`)
+      }
       break
+    }
 
     default:
       throw new Error(`Perintah tidak dikenal: ${cmd}. Jalankan 'v3 help'.`)

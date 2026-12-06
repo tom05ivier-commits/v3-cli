@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import test from "node:test"
 import assert from "node:assert/strict"
-import { execFileSync } from "node:child_process"
+import { execFileSync, spawnSync } from "node:child_process"
 
 const CLI = "/root/v3-cli/bin/v3.js"
 
@@ -17,6 +17,23 @@ test("help menampilkan perintah utama", () => {
   assert.match(out, /doctor/)
   assert.match(out, /console <cmd/)
   assert.match(out, /gh <cmd/)
+})
+
+test("compat menerima rentang 2.0.0 - 2.4.5", () => {
+  for (const v of ["2.0.0", "2.1.99", "2.4.4", "opencode v2.4.5"]) {
+    const out = execFileSync(process.execPath, [CLI, "compat", v], { encoding: "utf8" })
+    assert.match(out, /KOMPATIBEL/)
+  }
+})
+
+test("compat menolak versi di luar rentang", () => {
+  for (const v of ["1.19.6", "2.5.0"]) {
+    const r = spawnSync(process.execPath, [CLI, "compat", v], {
+      encoding: "utf8",
+    })
+    assert.equal(r.status, 1)
+    assert.match(r.stdout, /TIDAK kompatibel/)
+  }
 })
 
 test("install menjelaskan installer resmi", () => {

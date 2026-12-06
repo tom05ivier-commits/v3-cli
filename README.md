@@ -21,6 +21,8 @@ v3 version
 ```bash
 v3 doctor                # cek semua CLI & service
 v3 version               # versi v3 + komponen
+v3 compat [versi]        # cek kompatibilitas OpenCode v2.0.0 - v2.4.5
+v3 install [versi]       # pasang versi v2 tertentu lewat installer resmi
 v3 status                # status OpenCode service
 v3 models [filter]       # daftar model
 v3 run <teks>            # jalankan prompt
