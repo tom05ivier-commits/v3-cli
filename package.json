@@ -1,0 +1,17 @@
+{
+  "name": "scm-v3-cli",
+  "version": "3.0.0",
+  "description": "SCM Project v3 CLI - unified entrypoint for OpenCode, Console, and GitHub",
+  "type": "module",
+  "license": "GPL-3.0-only",
+  "author": "Tomi Vier (CEO/Owner) - The SCM Project",
+  "bin": {
+    "v3": "./bin/v3.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}
